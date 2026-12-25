@@ -161,6 +161,13 @@
       transform: scale(.98);
     }
 
+    .primary:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .primary:focus-visible,
     .find-heart:focus-visible,
     .memory-card:focus-visible,
@@ -627,6 +634,10 @@
       font-weight: 700;
     }
 
+    #start {
+      margin-top: 34px;
+    }
+
     .spark {
       position: fixed;
       z-index: 10;
@@ -691,7 +702,25 @@
     <section class="card" aria-live="polite">
       <div class="screen active" id="intro">
         <h1>Для тебя — маленькое новогоднее чудо</h1>
-        <button class="primary" type="button" id="start">Начать миссию</button>
+        <div class="countdown" id="giftCountdown" aria-live="polite" aria-label="До открытия миссии">
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownDays">00</span>
+            <span class="countdown-label">дней</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownHours">00</span>
+            <span class="countdown-label">часов</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownMinutes">00</span>
+            <span class="countdown-label">минут</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownSeconds">00</span>
+            <span class="countdown-label">секунд</span>
+          </div>
+        </div>
+        <button class="primary" type="button" id="start" disabled>Начать миссию</button>
       </div>
 
       <div class="screen" id="catch">
@@ -759,29 +788,11 @@
       </div>
 
       <div class="screen" id="final">
-        <div id="finalIntro" hidden>
+        <div id="finalIntro">
           <p class="eyebrow">Миссия выполнена</p>
           <h2>Ты нашла свой маленький подарок ♡</h2>
         </div>
-        <div class="countdown" id="giftCountdown" aria-live="polite" aria-label="До открытия подарка">
-          <div class="countdown-unit">
-            <span class="countdown-value" id="countdownDays">00</span>
-            <span class="countdown-label">дней</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-value" id="countdownHours">00</span>
-            <span class="countdown-label">часов</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-value" id="countdownMinutes">00</span>
-            <span class="countdown-label">минут</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-value" id="countdownSeconds">00</span>
-            <span class="countdown-label">секунд</span>
-          </div>
-        </div>
-        <a class="gift-link" id="giftLink" href="https://goldapple.ru/cards/receive/3dd61d0e5ef2b68479a29d93fdb49e53baab7520?from=email" aria-label="Открыть подарок" hidden>🎁</a>
+        <a class="gift-link" id="giftLink" href="https://goldapple.ru/cards/receive/3dd61d0e5ef2b68479a29d93fdb49e53baab7520?from=email" aria-label="Открыть подарок">🎁</a>
       </div>
     </section>
   </main>
@@ -800,9 +811,8 @@
     const holdPhotoImage = document.getElementById("holdPhotoImage");
     const photoComment = document.getElementById("photoComment");
     const nextButton = document.getElementById("nextButton");
-    const finalIntro = document.getElementById("finalIntro");
+    const startButton = document.getElementById("start");
     const giftCountdown = document.getElementById("giftCountdown");
-    const giftLink = document.getElementById("giftLink");
     const countdownDays = document.getElementById("countdownDays");
     const countdownHours = document.getElementById("countdownHours");
     const countdownMinutes = document.getElementById("countdownMinutes");
@@ -1027,17 +1037,16 @@
       }
     }
 
-    function unlockGift() {
+    function unlockMission() {
       clearInterval(giftTimer);
       giftCountdown.hidden = true;
-      finalIntro.hidden = false;
-      giftLink.hidden = false;
+      startButton.disabled = false;
     }
 
-    function updateGiftCountdown() {
+    function updateMissionCountdown() {
       const remaining = giftUnlockTime - Date.now();
       if (remaining <= 0) {
-        unlockGift();
+        unlockMission();
         return;
       }
 
@@ -1053,7 +1062,7 @@
       countdownSeconds.textContent = String(seconds).padStart(2, "0");
     }
 
-    document.getElementById("start").addEventListener("click", () => {
+    startButton.addEventListener("click", () => {
       showScreen("catch");
     });
 
@@ -1079,8 +1088,8 @@
     createStars();
     createPuzzle();
     createPairs();
-    updateGiftCountdown();
-    giftTimer = setInterval(updateGiftCountdown, 1000);
+    updateMissionCountdown();
+    giftTimer = setInterval(updateMissionCountdown, 1000);
   </script>
 </body>
 </html>

@@ -592,6 +592,41 @@
       border-radius: 18px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .countdown-unit {
+      padding: 18px 8px;
+      text-align: center;
+      background: rgba(239, 247, 242, .74);
+      border: 1px solid rgba(16, 61, 43, .16);
+      border-radius: 18px;
+    }
+
+    .countdown-value {
+      display: block;
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-label {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
     .spark {
       position: fixed;
       z-index: 10;
@@ -724,9 +759,29 @@
       </div>
 
       <div class="screen" id="final">
-        <p class="eyebrow">Миссия выполнена</p>
-        <h2>Ты нашла свой маленький подарок ♡</h2>
-        <a class="gift-link" href="https://goldapple.ru/cards/receive/3dd61d0e5ef2b68479a29d93fdb49e53baab7520?from=email" aria-label="Открыть подарок">🎁</a>
+        <div id="finalIntro" hidden>
+          <p class="eyebrow">Миссия выполнена</p>
+          <h2>Ты нашла свой маленький подарок ♡</h2>
+        </div>
+        <div class="countdown" id="giftCountdown" aria-live="polite" aria-label="До открытия подарка">
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownDays">00</span>
+            <span class="countdown-label">дней</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownHours">00</span>
+            <span class="countdown-label">часов</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownMinutes">00</span>
+            <span class="countdown-label">минут</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdownSeconds">00</span>
+            <span class="countdown-label">секунд</span>
+          </div>
+        </div>
+        <a class="gift-link" id="giftLink" href="https://goldapple.ru/cards/receive/3dd61d0e5ef2b68479a29d93fdb49e53baab7520?from=email" aria-label="Открыть подарок" hidden>🎁</a>
       </div>
     </section>
   </main>
@@ -745,6 +800,15 @@
     const holdPhotoImage = document.getElementById("holdPhotoImage");
     const photoComment = document.getElementById("photoComment");
     const nextButton = document.getElementById("nextButton");
+    const finalIntro = document.getElementById("finalIntro");
+    const giftCountdown = document.getElementById("giftCountdown");
+    const giftLink = document.getElementById("giftLink");
+    const countdownDays = document.getElementById("countdownDays");
+    const countdownHours = document.getElementById("countdownHours");
+    const countdownMinutes = document.getElementById("countdownMinutes");
+    const countdownSeconds = document.getElementById("countdownSeconds");
+    const giftUnlockTime = new Date("2027-01-01T00:00:00+03:00").getTime();
+    let giftTimer = null;
     let selectedPuzzlePiece = null;
     let puzzleSolved = false;
     let pairs = 0;
@@ -963,6 +1027,32 @@
       }
     }
 
+    function unlockGift() {
+      clearInterval(giftTimer);
+      giftCountdown.hidden = true;
+      finalIntro.hidden = false;
+      giftLink.hidden = false;
+    }
+
+    function updateGiftCountdown() {
+      const remaining = giftUnlockTime - Date.now();
+      if (remaining <= 0) {
+        unlockGift();
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      countdownDays.textContent = String(days).padStart(2, "0");
+      countdownHours.textContent = String(hours).padStart(2, "0");
+      countdownMinutes.textContent = String(minutes).padStart(2, "0");
+      countdownSeconds.textContent = String(seconds).padStart(2, "0");
+    }
+
     document.getElementById("start").addEventListener("click", () => {
       showScreen("catch");
     });
@@ -989,6 +1079,8 @@
     createStars();
     createPuzzle();
     createPairs();
+    updateGiftCountdown();
+    giftTimer = setInterval(updateGiftCountdown, 1000);
   </script>
 </body>
 </html>

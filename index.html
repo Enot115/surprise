@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#103d2b">
+  <title>Новогодняя тайна</title>
+  <style>
+    :root {
+      --violet: #c73542;
+      --pink: #c73542;
+      --gold: #e7b84b;
+      --ink: #15372b;
+      --muted: #60786f;
+      --panel: rgba(255, 253, 246, .91);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255, 221, 150, .16), transparent 27%),
+        radial-gradient(circle at 88% 82%, rgba(195, 53, 66, .18), transparent 31%),
+        linear-gradient(145deg, #08291d, #0f4a34 55%, #092b20);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .stars,
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: auto;
+      height: auto;
+      color: rgba(255, 255, 255, .72);
+      background: transparent;
+      font-size: 18px;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      50% {
+        opacity: .15;
+        transform: scale(.45);
+      }
+    }
+
+    .shell {
+      width: min(92%, 760px);
+      min-height: 100vh;
+      margin: auto;
+      padding: 24px 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 570px;
+      padding: clamp(28px, 6vw, 58px);
+      background: var(--panel);
+      border: 1px solid rgba(231, 184, 75, .34);
+      border-radius: 34px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .32);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .screen {
+      display: none;
+      animation: reveal .55s ease both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #b72d3b;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      line-height: 1.05;
+      letter-spacing: -.035em;
+    }
+
+    h1 {
+      max-width: 620px;
+      font-size: clamp(2.7rem, 9vw, 5rem);
+    }
+
+    h2 {
+      font-size: clamp(2.1rem, 7vw, 3.7rem);
+    }
+
+    .lead {
+      max-width: 570px;
+      margin: 22px 0 30px;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      line-height: 1.65;
+    }
+
+    .primary {
+      min-height: 58px;
+      padding: 0 28px;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, #c73542, #9f2632);
+      border: 0;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(199, 53, 66, .28);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(199, 53, 66, .38);
+    }
+
+    .primary:active {
+      transform: scale(.98);
+    }
+
+    .primary:focus-visible,
+    .find-heart:focus-visible,
+    .memory-card:focus-visible,
+    .hold-button:focus-visible {
+      outline: 3px solid rgba(231, 184, 75, .58);
+      outline-offset: 4px;
+    }
+
+    .mission-top {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .mission-top h2 {
+      max-width: 560px;
+      font-size: clamp(1.8rem, 6vw, 3.2rem);
+    }
+
+    .counter {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      color: #7a5a1d;
+      background: rgba(231, 184, 75, .16);
+      border: 1px solid rgba(231, 184, 75, .28);
+      border-radius: 99px;
+      font-weight: 800;
+    }
+
+    .catch-field {
+      position: relative;
+      min-height: 330px;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(231, 184, 75, .13), transparent 45%),
+        rgba(241, 248, 244, .72);
+      border: 1px solid rgba(16, 61, 43, .16);
+      border-radius: 26px;
+    }
+
+    .find-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 26px;
+    }
+
+    .find-heart {
+      position: absolute;
+      left: 70%;
+      top: 57%;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      color: #173b2d;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: .62rem;
+      line-height: 1;
+      opacity: .14;
+      transform: translate(-50%, -50%);
+      transition: opacity .18s ease, transform .18s ease, color .18s ease;
+    }
+
+    .find-heart:hover,
+    .find-heart:focus-visible,
+    .find-heart.revealed {
+      color: #c73542;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .find-heart.found {
+      background: #c73542;
+      animation: heartFound .55s ease forwards;
+    }
+
+    @keyframes heartFound {
+      to {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    .puzzle-stage {
+      position: relative;
+      aspect-ratio: 1;
+      margin-top: 28px;
+    }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      height: 100%;
+      transition: opacity .55s ease, transform .55s ease;
+    }
+
+    .puzzle-grid.solved {
+      opacity: 0;
+      transform: scale(.94);
+      pointer-events: none;
+    }
+
+    .puzzle-piece {
+      aspect-ratio: 1;
+      padding: 0;
+      background-color: #e6efe9;
+      background-image: url("photo.jpg");
+      background-size: 300% auto;
+      background-repeat: no-repeat;
+      border: 2px solid rgba(231, 184, 75, .62);
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(4, 35, 23, .16);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .puzzle-piece:hover {
+      transform: translateY(-2px);
+    }
+
+    .puzzle-piece.selected {
+      box-shadow: 0 0 0 4px rgba(231, 184, 75, .36), 0 10px 26px rgba(4, 35, 23, .18);
+      transform: scale(.96);
+    }
+
+    .puzzle-complete {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      border: 2px solid rgba(231, 184, 75, .78);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(4, 35, 23, .28);
+      transform: scale(.86) rotate(-2deg);
+      pointer-events: none;
+    }
+
+    .puzzle-complete.visible {
+      animation: photoAssemble .85s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+
+    .puzzle-complete img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .puzzle-complete::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .48) 48%, transparent 66%);
+      background-size: 260% 100%;
+      animation: photoShine 1.3s ease .45s both;
+    }
+
+    @keyframes photoAssemble {
+      55% {
+        opacity: 1;
+        transform: scale(1.035) rotate(1deg);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    @keyframes photoShine {
+      from {
+        background-position: 140% 0;
+      }
+      to {
+        background-position: -140% 0;
+      }
+    }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .memory-card {
+      aspect-ratio: 1;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      perspective: 800px;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .45s ease;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .memory-front {
+      color: rgba(16, 61, 43, .68);
+      background: linear-gradient(145deg, #eef5ef, #dcebe2);
+      border: 1px solid rgba(16, 61, 43, .18);
+      font-size: 1.8rem;
+    }
+
+    .memory-back {
+      background-position: center;
+      background-size: cover;
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched {
+      cursor: default;
+    }
+
+    .memory-card.matched .memory-back {
+      box-shadow: 0 0 30px rgba(231, 184, 75, .42);
+    }
+
+    .hold-wrap {
+      margin-top: 30px;
+      padding: 34px 24px;
+      text-align: center;
+      background: rgba(239, 247, 242, .74);
+      border: 1px solid rgba(16, 61, 43, .16);
+      border-radius: 26px;
+    }
+
+    .hold-photo {
+      position: relative;
+      overflow: hidden;
+      width: min(100%, 360px);
+      aspect-ratio: 4 / 5;
+      margin: 0 auto 26px;
+      background: #dcebe2;
+      border: 1px solid rgba(231, 184, 75, .32);
+      border-radius: 24px;
+      box-shadow: 0 16px 36px rgba(4, 35, 23, .18);
+      opacity: 0;
+      transform: translateY(12px) scale(.96);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+
+    .hold-photo.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hold-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) saturate(.7);
+      transform: scale(1.08);
+      transition: filter .1s linear, transform .1s linear;
+    }
+
+    .photo-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(110deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .62), rgba(255, 255, 255, .18));
+      background-size: 240% 100%;
+      animation: photoShimmer 1.35s linear infinite;
+      transition: opacity .35s ease;
+    }
+
+    .photo-loading::after {
+      content: "Загружаю...";
+      padding: 9px 15px;
+      color: #214f3d;
+      background: rgba(255, 255, 255, .82);
+      border-radius: 99px;
+      font-size: .82rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(154, 79, 104, .12);
+    }
+
+    .hold-photo.loaded .photo-loading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes photoShimmer {
+      to {
+        background-position: -240% 0;
+      }
+    }
+
+    .hold-button {
+      position: relative;
+      overflow: hidden;
+      width: min(100%, 330px);
+      height: 76px;
+      color: #fff;
+      background: linear-gradient(135deg, #17684b, #0f4a34);
+      border: 1px solid rgba(231, 184, 75, .24);
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 800;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .hold-progress {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      background: linear-gradient(90deg, #d4a941, #f0cf72);
+      transition: width .08s linear;
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hold-hint {
+      margin: 18px 0 0;
+      color: var(--muted);
+    }
+
+    .photo-comment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 20px auto 0;
+      padding: 14px 18px;
+      color: #214f3d;
+      background: rgba(255, 253, 246, .92);
+      border: 1px solid rgba(231, 184, 75, .34);
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(4, 35, 23, .16);
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(14px) scale(.94);
+      pointer-events: none;
+    }
+
+    .photo-comment.visible {
+      animation: commentIn .65s cubic-bezier(.22, 1, .36, 1) forwards,
+                 commentPulse 1.8s ease-in-out .65s infinite;
+    }
+
+    .photo-comment-heart {
+      display: inline-block;
+      color: #c73542;
+      font-size: 1.35em;
+      transform-origin: center;
+    }
+
+    .next-button {
+      display: none;
+      margin: 20px auto 0;
+    }
+
+    .next-button.visible {
+      display: block;
+      animation: commentIn .45s ease both;
+    }
+
+    @keyframes commentIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes commentPulse {
+      50% {
+        transform: scale(1.035);
+      }
+    }
+
+    .gift-link {
+      display: block;
+      width: fit-content;
+      margin: 34px auto 0;
+      text-decoration: none;
+      font-size: clamp(6rem, 24vw, 10rem);
+      line-height: 1;
+      transition: transform .18s ease;
+    }
+
+    .gift-link:hover {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .gift-link:active {
+      transform: scale(.96);
+    }
+
+    .gift-link:focus-visible {
+      outline: 3px solid rgba(231, 184, 75, .58);
+      outline-offset: 10px;
+      border-radius: 18px;
+    }
+
+    .spark {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      animation: sparkOut 1.2s ease-out forwards;
+    }
+
+    @keyframes sparkOut {
+      from {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(.2) rotate(180deg);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .shell {
+        width: 94%;
+        padding: 12px 0;
+      }
+
+      .card {
+        min-height: calc(100vh - 24px);
+        padding: 30px 22px;
+        border-radius: 28px;
+      }
+
+      .catch-field {
+        min-height: 350px;
+        padding: 0;
+      }
+
+      .puzzle-grid {
+        gap: 9px;
+      }
+
+      .pair-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <main class="shell">
+    <section class="card" aria-live="polite">
+      <div class="screen active" id="intro">
+        <h1>Для тебя — маленькое новогоднее чудо</h1>
+        <button class="primary" type="button" id="start">Начать миссию</button>
+      </div>
+
+      <div class="screen" id="catch">
+        <div class="mission-top">
+          <div>
+            <p class="eyebrow">Миссия 1 / 4</p>
+            <h2>Найди спрятанное сердечко</h2>
+          </div>
+          <span class="counter">1 сердечко</span>
+        </div>
+        <div class="catch-field" id="catchField" aria-label="Фото со спрятанным сердечком">
+          <img class="find-photo" src="find-heart-photo.png" alt="Фото для поиска сердечка">
+          <button class="find-heart" type="button" id="findHeart" aria-label="Спрятанное сердечко">♥</button>
+        </div>
+      </div>
+
+      <div class="screen" id="memory">
+        <div class="mission-top">
+          <div>
+            <p class="eyebrow">Миссия 2 / 4</p>
+            <h2>Собери картинку</h2>
+          </div>
+          <span class="counter">3 × 3</span>
+        </div>
+        <p class="lead">Нажми две части, чтобы поменять их местами.</p>
+        <div class="puzzle-stage">
+          <div class="puzzle-grid" id="puzzleGrid"></div>
+          <div class="puzzle-complete" id="puzzleComplete" aria-hidden="true">
+            <img src="photo.jpg" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="pair">
+        <div class="mission-top">
+          <div>
+            <p class="eyebrow">Миссия 3 / 4</p>
+            <h2>Найди семь пар</h2>
+          </div>
+          <span class="counter"><span id="pairCount">0</span>/7</span>
+        </div>
+        <div class="pair-grid" id="pairGrid"></div>
+      </div>
+
+      <div class="screen" id="hold">
+        <p class="eyebrow">Миссия 4 / 4</p>
+        <h2>Зажми и удерживай</h2>
+        <p class="lead">Последний шаг — удерживай кнопку до конца. Не отпускай раньше времени.</p>
+        <div class="hold-wrap">
+          <div class="hold-photo" id="holdPhoto">
+            <img src="hold-photo.png" alt="Особенный момент" id="holdPhotoImage">
+            <div class="photo-loading" aria-hidden="true"></div>
+          </div>
+          <button class="hold-button" type="button" id="holdButton">
+            <span class="hold-progress" id="holdProgress"></span>
+            <span class="hold-label" id="holdLabel">Удерживать</span>
+          </button>
+          <p class="hold-hint" id="holdHint">Нажми и держи палец или мышь</p>
+          <div class="photo-comment" id="photoComment" aria-live="polite">
+            <span>Вот такая ты красивая</span>
+            <span class="photo-comment-heart" aria-hidden="true">♥</span>
+          </div>
+          <button class="primary next-button" type="button" id="nextButton" disabled>Дальше</button>
+        </div>
+      </div>
+
+      <div class="screen" id="final">
+        <p class="eyebrow">Миссия выполнена</p>
+        <h2>Ты нашла свой маленький подарок ♡</h2>
+        <a class="gift-link" href="https://goldapple.ru/cards/receive/3dd61d0e5ef2b68479a29d93fdb49e53baab7520?from=email" aria-label="Открыть подарок">🎁</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const catchField = document.getElementById("catchField");
+    const puzzleGrid = document.getElementById("puzzleGrid");
+    const puzzleComplete = document.getElementById("puzzleComplete");
+    const pairGrid = document.getElementById("pairGrid");
+    const holdButton = document.getElementById("holdButton");
+    const holdProgress = document.getElementById("holdProgress");
+    const holdLabel = document.getElementById("holdLabel");
+    const holdHint = document.getElementById("holdHint");
+    const holdPhoto = document.getElementById("holdPhoto");
+    const holdPhotoImage = document.getElementById("holdPhotoImage");
+    const photoComment = document.getElementById("photoComment");
+    const nextButton = document.getElementById("nextButton");
+    let selectedPuzzlePiece = null;
+    let puzzleSolved = false;
+    let pairs = 0;
+    let firstCard = null;
+    let lockBoard = false;
+    let holdStart = 0;
+    let holdTimer = null;
+    let holdDone = false;
+
+    function showScreen(id) {
+      screens.forEach((screen) => screen.classList.toggle("active", screen.id === id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function createStars() {
+      const stars = document.getElementById("stars");
+      for (let i = 0; i < 70; i += 1) {
+        const star = document.createElement("span");
+        star.className = "star";
+        star.textContent = i % 3 === 0 ? "❄" : "✦";
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDelay = `${Math.random() * 2.4}s`;
+        star.style.opacity = `${.25 + Math.random() * .75}`;
+        star.style.fontSize = `${12 + Math.random() * 18}px`;
+        stars.appendChild(star);
+      }
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createPuzzle() {
+      puzzleGrid.innerHTML = "";
+      selectedPuzzlePiece = null;
+      puzzleSolved = false;
+      puzzleGrid.classList.remove("solved");
+      puzzleComplete.classList.remove("visible");
+      const order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+
+      order.forEach((originalIndex) => {
+        const piece = document.createElement("button");
+        piece.type = "button";
+        piece.className = "puzzle-piece";
+        piece.dataset.index = originalIndex;
+        piece.setAttribute("aria-label", "Часть пазла");
+        setPuzzlePosition(piece, originalIndex);
+        piece.addEventListener("click", () => selectPuzzlePiece(piece));
+        puzzleGrid.appendChild(piece);
+      });
+    }
+
+    function setPuzzlePosition(piece, index) {
+      const column = index % 3;
+      const row = Math.floor(index / 3);
+      piece.style.backgroundPosition = `${column * 50}% ${row * (100 / 3)}%`;
+    }
+
+    function selectPuzzlePiece(piece) {
+      if (!selectedPuzzlePiece) {
+        selectedPuzzlePiece = piece;
+        piece.classList.add("selected");
+        return;
+      }
+
+      if (selectedPuzzlePiece === piece) {
+        piece.classList.remove("selected");
+        selectedPuzzlePiece = null;
+        return;
+      }
+
+      const firstIndex = selectedPuzzlePiece.dataset.index;
+      const firstPosition = selectedPuzzlePiece.style.backgroundPosition;
+      selectedPuzzlePiece.dataset.index = piece.dataset.index;
+      selectedPuzzlePiece.style.backgroundPosition = piece.style.backgroundPosition;
+      piece.dataset.index = firstIndex;
+      piece.style.backgroundPosition = firstPosition;
+      selectedPuzzlePiece.classList.remove("selected");
+      selectedPuzzlePiece = null;
+
+      if ([...puzzleGrid.children].every((item, index) => item.dataset.index === String(index))) {
+        completePuzzle();
+      }
+    }
+
+    function completePuzzle() {
+      if (puzzleSolved) return;
+      puzzleSolved = true;
+      puzzleGrid.classList.add("solved");
+      puzzleComplete.classList.add("visible");
+      const rect = puzzleComplete.getBoundingClientRect();
+      createSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      setTimeout(() => showScreen("pair"), 2200);
+    }
+
+    function createPairs() {
+      pairGrid.innerHTML = "";
+      pairs = 0;
+      firstCard = null;
+      lockBoard = false;
+      document.getElementById("pairCount").textContent = "0";
+      const photoNames = [
+        "pair-1.jpg", "pair-2.jpg", "pair-3.jpg", "pair-4.jpg",
+        "pair-5.jpg", "pair-6.jpg", "pair-7.jpg"
+      ];
+      const pairsToShuffle = photoNames.flatMap((photo, index) => [
+        { photo, index },
+        { photo, index }
+      ]);
+
+      shuffle(pairsToShuffle).forEach(({ photo, index }) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "memory-card";
+        card.dataset.symbol = String(index);
+        card.setAttribute("aria-label", "Перевернуть карту");
+        card.innerHTML = `
+          <span class="memory-card-inner">
+            <span class="memory-face memory-front">✦</span>
+            <span class="memory-face memory-back" style="background-image: url('${photo}')"></span>
+          </span>
+        `;
+        card.addEventListener("click", () => flipCard(card));
+        pairGrid.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card === firstCard || card.classList.contains("matched")) return;
+      card.classList.add("flipped");
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      if (firstCard.dataset.symbol === card.dataset.symbol) {
+        firstCard.classList.add("matched");
+        card.classList.add("matched");
+        firstCard = null;
+        pairs += 1;
+        document.getElementById("pairCount").textContent = pairs;
+        if (pairs === 7) setTimeout(() => showScreen("hold"), 650);
+        return;
+      }
+
+      lockBoard = true;
+      setTimeout(() => {
+        firstCard.classList.remove("flipped");
+        card.classList.remove("flipped");
+        firstCard = null;
+        lockBoard = false;
+      }, 850);
+    }
+
+    function startHold(event) {
+      event.preventDefault();
+      if (holdDone) return;
+      holdPhoto.classList.add("visible");
+      holdStart = performance.now();
+      holdLabel.textContent = "Держи...";
+      holdHint.textContent = "Ещё немного";
+      holdTimer = requestAnimationFrame(updateHold);
+    }
+
+    function updateHold(now) {
+      const progress = Math.min((now - holdStart) / 2200, 1);
+      holdProgress.style.width = `${progress * 100}%`;
+      holdPhotoImage.style.filter = `blur(${18 * (1 - progress)}px) saturate(${.7 + .3 * progress})`;
+      holdPhotoImage.style.transform = `scale(${1.08 - .08 * progress})`;
+      if (progress < 1) {
+        holdTimer = requestAnimationFrame(updateHold);
+      } else {
+        holdDone = true;
+        holdPhoto.classList.add("loaded");
+        photoComment.classList.add("visible");
+        nextButton.disabled = false;
+        nextButton.classList.add("visible");
+        holdLabel.textContent = "Разблокировано!";
+        holdHint.textContent = "Секретная тайна найдена";
+      }
+    }
+
+    function stopHold() {
+      if (holdDone) return;
+      cancelAnimationFrame(holdTimer);
+      holdProgress.style.width = "0";
+      holdPhoto.classList.remove("visible", "loaded");
+      photoComment.classList.remove("visible");
+      nextButton.disabled = true;
+      nextButton.classList.remove("visible");
+      holdPhotoImage.style.filter = "blur(18px) saturate(.7)";
+      holdPhotoImage.style.transform = "scale(1.08)";
+      holdLabel.textContent = "Удерживать";
+      holdHint.textContent = "Не отпускай — держи до конца";
+    }
+
+    function createSparkBurst(x, y) {
+      const particles = document.getElementById("particles");
+      for (let i = 0; i < 12; i += 1) {
+        const spark = document.createElement("span");
+        spark.className = "spark";
+        spark.textContent = i % 2 === 0 ? "✦" : "♥";
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.color = i % 2 === 0 ? "#ffd36a" : "#ff78b7";
+        spark.style.setProperty("--dx", `${(Math.random() - .5) * 180}px`);
+        spark.style.setProperty("--dy", `${(Math.random() - .5) * 180}px`);
+        particles.appendChild(spark);
+        setTimeout(() => spark.remove(), 1250);
+      }
+    }
+
+    document.getElementById("start").addEventListener("click", () => {
+      showScreen("catch");
+    });
+
+    document.getElementById("findHeart").addEventListener("click", (event) => {
+      const heart = event.currentTarget;
+      heart.classList.add("found");
+      const rect = heart.getBoundingClientRect();
+      createSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      setTimeout(() => showScreen("memory"), 650);
+    });
+
+    document.getElementById("findHeart").addEventListener("pointerdown", (event) => {
+      event.currentTarget.classList.add("revealed");
+    });
+
+    holdButton.addEventListener("pointerdown", startHold);
+    holdButton.addEventListener("pointerup", stopHold);
+    holdButton.addEventListener("pointercancel", stopHold);
+    holdButton.addEventListener("pointerleave", stopHold);
+
+    nextButton.addEventListener("click", () => showScreen("final"));
+
+    createStars();
+    createPuzzle();
+    createPairs();
+  </script>
+</body>
+</html>
